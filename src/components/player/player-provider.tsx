@@ -86,6 +86,23 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  /**
+   * `play()` can resolve before the `playing` event is dispatched (or the
+   * event can be swallowed while switching sources), so confirm the actual
+   * media state here instead of waiting for an event that may never arrive.
+   */
+  const markPlaying = useCallback(() => {
+    if (statusRef.current === "playing") return;
+    const audio = audioRef.current;
+    if (audio && (audio.paused || audio.readyState < 3)) return;
+    reconnectAttemptsRef.current = 0;
+    clearReconnectTimer();
+    setError(null);
+    setStatusSafe("playing");
+    const station = currentStationRef.current;
+    if (station) void getPlaybackTracker().start(station.id);
+  }, [clearReconnectTimer, setStatusSafe]);
+
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect -- hydrate client-only storage after mount */
     setFavorites(getFavorites());
@@ -166,8 +183,11 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
           audio.load();
           await audio.play();
           if (requestId !== playRequestRef.current) return false;
-          // Status becomes "playing" on the onPlaying event to avoid claiming
-          // playback before the browser has actually started audio output.
+          // Confirm real playback here. The `playing` event is still handled,
+          // but it can fire while isSwitchingRef is true and be ignored.
+          isSwitchingRef.current = false;
+          markPlaying();
+          isSwitchingRef.current = true;
           const stats = getListeningStats();
           saveListeningStats({ ...stats, sessions: stats.sessions + (isReconnect ? 0 : 1), lastPlayedAt: Date.now() });
           return true;
@@ -187,7 +207,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     } finally {
       if (requestId === playRequestRef.current) isSwitchingRef.current = false;
     }
-  }, [clearReconnectTimer, setStatusSafe]);
+  }, [clearReconnectTimer, markPlaying, setStatusSafe]);
 
   const playStation = useCallback(async (station: Station) => {
     reconnectAttemptsRef.current = 0;
@@ -220,14 +240,14 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     try {
       setStatusSafe("loading");
       await audio.play();
-      // Actual "playing" state is set by onPlaying.
+      markPlaying();
     } catch {
       if (isSwitchingRef.current) return;
       setStatusSafe("error");
       setError("Stream unavailable. Unable to resume playback — try again or choose another station.");
       void getPlaybackTracker().stop("resume-error");
     }
-  }, [clearReconnectTimer, setStatusSafe]);
+  }, [clearReconnectTimer, markPlaying, setStatusSafe]);
 
   useEffect(() => {
     if (!canUseMediaSession()) return;
@@ -440,12 +460,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         preload="none"
         onPlaying={() => {
           if (isSwitchingRef.current) return;
-          reconnectAttemptsRef.current = 0;
-          clearReconnectTimer();
-          setError(null);
-          setStatusSafe("playing");
-          const station = currentStationRef.current;
-          if (station) void getPlaybackTracker().start(station.id);
+          markPlaying();
         }}
         onPause={() => {
           if (isSwitchingRef.current) return;

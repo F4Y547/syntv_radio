@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Play, Pause, Heart, Radio, LoaderCircle, Signal } from "lucide-react";
 import type { Station } from "@/types/station";
 import { displayTag } from "@/lib/normalize";
+import { proxiedFavicon } from "@/lib/media/favicon";
 import { usePlayer } from "@/components/player/player-provider";
 import { useListenerCounts } from "@/components/listeners/listener-counts-provider";
 
@@ -21,6 +22,7 @@ export function StationCard({ station }: StationCardProps) {
   const isLoading = isCurrent && status === "loading";
   const favorite = isFavorite(station.id);
   const listeners = stationCounts[station.id];
+  const faviconSrc = proxiedFavicon(station.favicon);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reset image fallback when favicon changes
@@ -54,10 +56,10 @@ export function StationCard({ station }: StationCardProps) {
 
       <div className={`flex min-w-0 items-start gap-3 ${isCurrent ? "pr-24 sm:pr-20" : ""}`}>
         <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-primary/20 via-primary/10 to-secondary/20 text-primary ring-1 ring-white/5 sm:h-16 sm:w-16">
-          {station.favicon && !imgFailed ? (
+          {faviconSrc && !imgFailed ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={station.favicon}
+              src={faviconSrc}
               alt=""
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               loading="lazy"

@@ -16,6 +16,9 @@ export interface Station {
   clickCount: number;
   clickTrend: number;
   isOnline: boolean;
+  /** Directory-reported coordinates for city-level globe beacons. */
+  geoLat: number | null;
+  geoLng: number | null;
 }
 
 export interface StationSearchParams {

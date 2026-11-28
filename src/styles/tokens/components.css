@@ -22,17 +22,17 @@
   --input-padding-y: 0.8125rem;
 
   /* Card */
-  --card-bg: linear-gradient(180deg, rgb(22 35 47 / 0.72), rgb(16 25 35 / 0.88));
+  --card-bg: linear-gradient(180deg, rgb(18 35 58 / 0.72), rgb(11 23 40 / 0.92));
   --card-bg-solid: var(--color-surface-solid);
-  --card-border: rgb(34 197 229 / 0.14);
-  --card-border-hover: rgb(34 197 229 / 0.45);
+  --card-border: rgb(53 217 255 / 0.14);
+  --card-border-hover: rgb(53 217 255 / 0.45);
   --card-radius: 1rem;
   --card-shadow: 0 4px 24px rgb(0 0 0 / 0.18);
-  --card-shadow-hover: 0 12px 40px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(34 197 229 / 0.08);
+  --card-shadow-hover: 0 12px 40px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(53 217 255 / 0.08);
 
   /* Player */
-  --player-bg: rgb(8 13 19 / 0.78);
-  --player-border: rgb(34 197 229 / 0.14);
+  --player-bg: rgb(5 11 22 / 0.82);
+  --player-border: rgb(53 217 255 / 0.14);
   --player-shadow: 0 -16px 48px rgb(0 0 0 / 0.35);
   --player-accent: var(--color-primary);
   --player-live: var(--color-live);

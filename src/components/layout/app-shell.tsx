@@ -214,10 +214,34 @@ function ShellContent({
 
       <main id="main-content" tabIndex={-1} className="container-page py-6 sm:py-8 lg:py-10">{children}</main>
 
-      <footer className="border-t border-border/60 py-10 pb-[calc(2.5rem+var(--mobile-nav-height))] text-sm text-muted-foreground md:pb-10">
-        <div className="container-page grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <footer className="relative border-t border-border/60 py-12 pb-[calc(2.5rem+var(--mobile-nav-height))] text-sm text-muted-foreground md:pb-12">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-0 earthwave-grid-bg opacity-40" aria-hidden="true" />
+        <div className="container-page relative grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
-            <p className="font-display text-base font-semibold text-foreground">SYNTV RADIO</p>
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/syntv-radio-logo.svg?v=7"
+                alt=""
+                width="1140"
+                height="395"
+                decoding="async"
+                className="h-9 w-auto max-w-[140px] [.light_&]:hidden"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/syntv-radio-logo-light.svg?v=7"
+                alt=""
+                width="1140"
+                height="395"
+                decoding="async"
+                className="hidden h-9 w-auto max-w-[140px] [.light_&]:block"
+              />
+            </div>
+            <p className="mt-4 font-display text-sm font-semibold uppercase tracking-[0.22em] text-primary">
+              Earthwave · The World Is Playing
+            </p>
             <p className="mt-2 max-w-xs leading-relaxed">
               An independent directory and web player for live online radio. Discover stations by country, genre,
               language, and name. We do not operate the stations or host their streams.
@@ -273,7 +297,7 @@ function ShellContent({
             </ul>
           </div>
         </div>
-        <div className="container-page mt-8 flex flex-col gap-2 border-t border-border/50 pt-5 text-xs sm:flex-row sm:items-center sm:justify-between">
+        <div className="container-page relative mt-8 flex flex-col gap-2 border-t border-border/50 pt-5 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p>© {copyrightYear ? `${copyrightYear} ` : ""}SYNTV RADIO. All original site content is provided for radio discovery.</p>
           <p>
             Station names, logos, and streams belong to their respective owners.{" "}

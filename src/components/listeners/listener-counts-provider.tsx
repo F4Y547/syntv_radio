@@ -29,6 +29,7 @@ export function ListenerCountsProvider({ children }: { children: React.ReactNode
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const reconnectRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stoppedRef = useRef(false);
+  const cleanReconnectRef = useRef(false);
 
   useEffect(() => {
     stoppedRef.current = false;
@@ -82,6 +83,15 @@ export function ListenerCountsProvider({ children }: { children: React.ReactNode
       }
     };
 
+    const scheduleSseRestart = (delay: number) => {
+      if (reconnectRef.current) clearTimeout(reconnectRef.current);
+      reconnectRef.current = setTimeout(() => {
+        if (stoppedRef.current) return;
+        stopPolling();
+        startSse();
+      }, delay);
+    };
+
     const startSse = () => {
       if (stoppedRef.current) return;
       if (typeof window === "undefined" || !("EventSource" in window)) {
@@ -95,7 +105,16 @@ export function ListenerCountsProvider({ children }: { children: React.ReactNode
         esRef.current = es;
         es.onmessage = (event) => {
           try {
-            applyPayload(JSON.parse(event.data));
+            const data = JSON.parse(event.data) as Record<string, unknown>;
+            if (data.reconnect === true) {
+              // Server ended the stream on purpose to stay under the
+              // platform's function timeout. Reconnect without an error path.
+              cleanReconnectRef.current = true;
+              closeSse();
+              scheduleSseRestart(500);
+              return;
+            }
+            applyPayload(data);
           } catch {
             // ignore malformed event
           }
@@ -103,16 +122,18 @@ export function ListenerCountsProvider({ children }: { children: React.ReactNode
         es.onerror = () => {
           if (stoppedRef.current) return;
           closeSse();
+          if (cleanReconnectRef.current) {
+            cleanReconnectRef.current = false;
+            scheduleSseRestart(500);
+            return;
+          }
           startPolling();
-          if (reconnectRef.current) clearTimeout(reconnectRef.current);
-          reconnectRef.current = setTimeout(() => {
-            if (stoppedRef.current) return;
-            stopPolling();
-            startSse();
-          }, 15_000);
+          scheduleSseRestart(15_000);
         };
       } catch {
+        cleanReconnectRef.current = false;
         startPolling();
+        scheduleSseRestart(15_000);
       }
     };
 
@@ -120,6 +141,7 @@ export function ListenerCountsProvider({ children }: { children: React.ReactNode
 
     return () => {
       stoppedRef.current = true;
+      cleanReconnectRef.current = false;
       closeSse();
       stopPolling();
       if (reconnectRef.current) clearTimeout(reconnectRef.current);

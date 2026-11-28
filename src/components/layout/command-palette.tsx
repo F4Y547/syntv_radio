@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Search, Radio, Play, ArrowRight } from "lucide-react";
 import type { Station } from "@/types/station";
 import { usePlayer } from "@/components/player/player-provider";
+import { proxiedFavicon } from "@/lib/media/favicon";
 
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
@@ -83,14 +84,16 @@ export function CommandPalette() {
           {!query.trim() && <p className="px-3 py-8 text-center text-sm text-muted-foreground">Type to search live radio stations worldwide.</p>}
           {loading && <p className="px-3 py-4 text-sm text-muted-foreground">Searching…</p>}
           {!loading && query.trim() && results.length === 0 && <p className="px-3 py-4 text-sm text-muted-foreground">No stations found.</p>}
-          {results.map((station) => (
+          {results.map((station) => {
+            const faviconSrc = proxiedFavicon(station.favicon);
+            return (
             <div key={station.id} className="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-foreground/[0.05]">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-                {station.favicon ? (
+                {faviconSrc ? (
                   <>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={station.favicon}
+                      src={faviconSrc}
                       alt=""
                       className="h-full w-full rounded-lg object-cover"
                       onError={(e) => {
@@ -118,7 +121,8 @@ export function CommandPalette() {
                 <ArrowRight size={15} aria-hidden="true" />
               </button>
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

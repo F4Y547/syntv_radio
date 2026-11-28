@@ -24,11 +24,19 @@ interface RadioBrowserStation {
   clickcount: number;
   clicktrend: number;
   lastcheckok: number | boolean;
+  geo_lat?: number | string | null;
+  geo_long?: number | string | null;
 }
 
 const RADIO_BROWSER_BASE = "https://de1.api.radio-browser.info/json";
 const REQUEST_TIMEOUT_MS = 10_000;
 const MAX_ATTEMPTS = 3;
+
+function parseCoordinate(value: number | string | null | undefined, min: number, max: number): number | null {
+  const parsed = typeof value === "string" ? Number(value) : value;
+  if (typeof parsed !== "number" || !Number.isFinite(parsed) || parsed < min || parsed > max) return null;
+  return parsed;
+}
 
 function normalizeStation(station: RadioBrowserStation): Station {
   return {
@@ -51,6 +59,8 @@ function normalizeStation(station: RadioBrowserStation): Station {
     clickCount: Number(station.clickcount) || 0,
     clickTrend: Number(station.clicktrend) || 0,
     isOnline: station.lastcheckok === 1 || station.lastcheckok === true,
+    geoLat: parseCoordinate(station.geo_lat, -90, 90),
+    geoLng: parseCoordinate(station.geo_long, -180, 180),
   };
 }
 

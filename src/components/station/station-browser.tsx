@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useFocusTrap } from "@/lib/use-focus-trap";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Search, SlidersHorizontal, Globe2, Sparkles, AlertCircle, RefreshCw, X, LoaderCircle, Radio, Music2, MapPinned, ChevronLeft, ChevronRight } from "lucide-react";
+import { Search, SlidersHorizontal, Globe2, Sparkles, AlertCircle, RefreshCw, X, LoaderCircle, Radio, Music2, MapPinned, ChevronLeft, ChevronRight, Play } from "lucide-react";
 
 const GlobeMap = dynamic(() => import("@/components/explore/globe-map").then((m) => m.GlobeMap), {
   ssr: false,
@@ -32,7 +34,7 @@ export interface StationBrowserProps {
 const PAGE_SIZE = 24;
 
 export function StationBrowser({ initialStations = [], initialCountries = [], initialTags = [] }: StationBrowserProps) {
-  const { favorites, recents } = usePlayer();
+  const { playStation } = usePlayer();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -206,7 +208,7 @@ export function StationBrowser({ initialStations = [], initialCountries = [], in
   const heading = useMemo(() => {
     if (debouncedQuery) return `Results for “${debouncedQuery}”`;
     if (country || tag) return "Filtered stations";
-    return "Trending worldwide";
+    return "Listen to the world, one station at a time.";
   }, [debouncedQuery, country, tag]);
   const totalStations = useMemo(
     () => filters.countries.reduce((sum, c) => sum + c.stationCount, 0),
@@ -236,47 +238,42 @@ export function StationBrowser({ initialStations = [], initialCountries = [], in
 
   return (
     <div className="space-y-10">
-      <section className="relative overflow-hidden rounded-[2rem] border border-border/70 bg-surface/25 p-5 shadow-[var(--shadow-lg)] backdrop-blur-sm sm:p-8 lg:p-10">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_65%_55%_at_68%_28%,color-mix(in_srgb,var(--color-primary)_18%,transparent),transparent_55%),radial-gradient(ellipse_45%_45%_at_18%_82%,color-mix(in_srgb,var(--color-live)_10%,transparent),transparent_55%),radial-gradient(ellipse_35%_35%_at_50%_0%,color-mix(in_srgb,var(--color-primary)_8%,transparent),transparent_60%)]" aria-hidden="true" />
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" aria-hidden="true" />
-        <div className="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-primary/10 blur-3xl" aria-hidden="true" />
+      <section aria-labelledby="hero-heading" className="earthwave-hero relative -mx-4 w-[calc(100%+2rem)] px-4 py-10 sm:px-8 sm:py-14 lg:px-10 lg:py-16">
+        <div className="pointer-events-none absolute -left-16 top-1/2 h-72 w-72 rounded-full bg-secondary/10 blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute -right-10 -top-16 h-80 w-80 rounded-full bg-primary/10 blur-3xl" aria-hidden="true" />
 
-        <div className="relative grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:items-stretch">
-          <div className="self-center">
-            <div className="max-w-3xl">
-              <p className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary-soft/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-primary backdrop-blur-sm">
-                <span className="h-1.5 w-1.5 rounded-full bg-live shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-live)_15%,transparent)]" aria-hidden="true" />
-                <Sparkles size={13} aria-hidden="true" /> Live from every corner
-              </p>
-              <h1 className="mt-4 max-w-3xl font-display text-[2rem] font-bold leading-[1.05] tracking-tight text-foreground sm:mt-5 sm:text-5xl lg:text-[4rem] lg:leading-[0.95]">
-                Listen to the world, <span className="bg-gradient-to-r from-primary via-cyan-300 to-primary/80 bg-clip-text text-transparent">one station at a time.</span>
-              </h1>
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-foreground-muted sm:mt-5 sm:text-lg">
-                Discover free live radio across countries, languages, and genres. Search instantly, save favorites, and keep playback running while you explore the globe.
-              </p>
+        <div className="relative z-10 mx-auto grid max-w-[82rem] gap-8 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-center lg:gap-10">
+          <div className="min-w-0">
+            <p className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-[var(--ew-glass)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-primary backdrop-blur-xl">
+              <span className="h-1.5 w-1.5 rounded-full bg-live shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-live)_15%,transparent)]" aria-hidden="true" />
+              <Sparkles size={13} aria-hidden="true" /> Earthwave · The World Is Playing
+            </p>
+            <h1 id="hero-heading" className="earthwave-title mt-5 max-w-2xl font-display text-[2.5rem] font-bold leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-[4.5rem] lg:leading-[0.94]">
+              The World Is Playing.
+            </h1>
+            <p className="mt-5 max-w-xl text-sm leading-relaxed text-foreground-muted sm:mt-6 sm:text-lg">
+              Discover thousands of live radio stations from every corner of the planet.
+            </p>
 
-              <div className="mt-6 flex flex-wrap gap-2.5 text-sm text-foreground-muted">
-                <div className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-background/35 px-3 py-1.5 backdrop-blur-sm">
-                  <Radio size={14} className="text-primary" aria-hidden="true" />
-                  <span><span className="font-semibold text-foreground">{totalStations > 0 ? totalStations.toLocaleString() : "—"}</span> stations mapped</span>
-                </div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-background/35 px-3 py-1.5 backdrop-blur-sm">
-                  <MapPinned size={14} className="text-primary" aria-hidden="true" />
-                  <span><span className="font-semibold text-foreground">{filters.countries.length || "—"}</span> countries</span>
-                </div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-background/35 px-3 py-1.5 backdrop-blur-sm">
-                  <Music2 size={14} className="text-primary" aria-hidden="true" />
-                  <span><span className="font-semibold text-foreground">{filters.tags.length || "—"}</span> genres</span>
-                </div>
-              </div>
-              <div className="mt-5">
-                <GlobalListenerCounter />
-              </div>
+            <div className="mt-6 flex flex-wrap items-start gap-2.5 text-sm text-foreground-muted">
+              <span className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-[var(--ew-glass)] px-3 py-1.5 backdrop-blur-sm">
+                <Radio size={14} className="text-primary" aria-hidden="true" />
+                <span><span className="font-semibold text-foreground">{totalStations > 0 ? totalStations.toLocaleString() : "—"}</span> stations mapped</span>
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-[var(--ew-glass)] px-3 py-1.5 backdrop-blur-sm">
+                <MapPinned size={14} className="text-primary" aria-hidden="true" />
+                <span><span className="font-semibold text-foreground">{filters.countries.length || "—"}</span> countries</span>
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-[var(--ew-glass)] px-3 py-1.5 backdrop-blur-sm">
+                <Music2 size={14} className="text-primary" aria-hidden="true" />
+                <span><span className="font-semibold text-foreground">{filters.tags.length || "—"}</span> genres</span>
+              </span>
+              <GlobalListenerCounter />
             </div>
 
             <div className="mt-6 space-y-4 sm:mt-8">
               <form
-                className="grid gap-3 sm:grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_auto]"
+                className="grid gap-3 sm:grid-cols-[1fr_auto]"
                 onSubmit={(e) => { e.preventDefault(); setDebouncedQuery(query.trim()); setPage(1); }}
                 role="search"
               >
@@ -343,9 +340,27 @@ export function StationBrowser({ initialStations = [], initialCountries = [], in
                 </button>
               </form>
 
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  href="/explore"
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-primary/35 bg-primary-soft px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Globe2 size={16} aria-hidden="true" /> Explore the Globe
+                </Link>
+                <button
+                  type="button"
+                  disabled={stations.length === 0}
+                  onClick={() => { const first = stations[0]; if (first) void playStation(first); }}
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_8px_30px_color-mix(in_srgb,var(--color-primary)_22%,transparent)] transition hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Play size={15} className="ml-0.5" aria-hidden="true" /> Listen Live
+                </button>
+                <span className="text-xs text-muted-foreground">No account. No autoplay.</span>
+              </div>
+
               {/* Desktop filters */}
-              <div className="hidden gap-3 lg:grid lg:grid-cols-[200px_200px_180px_170px_auto]">
-                <label className="relative block">
+              <div className="hidden gap-3 lg:flex lg:flex-wrap">
+                <label className="relative block min-w-[150px] flex-1">
                   <span className="sr-only">Filter by country</span>
                   <Globe2 size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                   <select value={country} onChange={(e) => { setCountry(e.target.value); setPage(1); }} className="w-full appearance-none rounded-xl border border-border bg-background/55 py-3 pl-11 pr-4 text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/30">
@@ -353,7 +368,7 @@ export function StationBrowser({ initialStations = [], initialCountries = [], in
                     {filters.countries.map((c) => (<option key={c.code} value={c.code}>{c.name}</option>))}
                   </select>
                 </label>
-                <label className="relative block">
+                <label className="relative block min-w-[150px] flex-1">
                   <span className="sr-only">Filter by genre</span>
                   <SlidersHorizontal size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                   <select value={tag} onChange={(e) => { setTag(e.target.value); setPage(1); }} className="w-full appearance-none rounded-xl border border-border bg-background/55 py-3 pl-11 pr-4 text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/30">
@@ -361,7 +376,7 @@ export function StationBrowser({ initialStations = [], initialCountries = [], in
                     {filters.tags.map((t) => (<option key={t.name} value={t.name}>{t.name}</option>))}
                   </select>
                 </label>
-                <label className="relative block">
+                <label className="relative block min-w-[150px] flex-1">
                   <span className="sr-only">Filter by language</span>
                   <Radio size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                   <select value={language} onChange={(e) => { setLanguage(e.target.value); setPage(1); }} className="w-full appearance-none rounded-xl border border-border bg-background/55 py-3 pl-11 pr-4 text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/30">
@@ -369,7 +384,7 @@ export function StationBrowser({ initialStations = [], initialCountries = [], in
                     {filters.languages.map((l) => (<option key={l.name} value={l.name}>{l.name}</option>))}
                   </select>
                 </label>
-                <label className="relative block">
+                <label className="relative block min-w-[150px] flex-1">
                   <span className="sr-only">Sort stations</span>
                   <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} className="w-full appearance-none rounded-xl border border-border bg-background/55 py-3 px-4 text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/30">
                     <option value="popular">Most popular</option>
@@ -383,8 +398,8 @@ export function StationBrowser({ initialStations = [], initialCountries = [], in
                 </button>
               </div>
 
-              {/* Mobile filter drawer */}
-              {filtersOpen && (
+              {/* Mobile filter drawer — portalled so it sits above the fixed player/nav. */}
+              {filtersOpen && createPortal(
                 <div id="mobile-filter-drawer" className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="Filters">
                   <button type="button" className="absolute inset-0 bg-black/45 backdrop-blur-sm" aria-label="Close filters" onClick={() => setFiltersOpen(false)} />
                   <div ref={filterRef} className="absolute inset-x-0 bottom-0 max-h-[min(85vh,40rem)] overflow-y-auto rounded-t-[1.75rem] border-t border-border/70 bg-background/95 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] shadow-[var(--shadow-lg)] backdrop-blur-2xl animate-player-rise">
@@ -446,7 +461,8 @@ export function StationBrowser({ initialStations = [], initialCountries = [], in
                       <button type="button" onClick={() => setFiltersOpen(false)} className="inline-flex min-h-[48px] flex-1 items-center justify-center rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Apply filters</button>
                     </div>
                   </div>
-                </div>
+                </div>,
+                document.body,
               )}
 
               {quickTags.length > 0 && !debouncedQuery && !country && !tag && (
@@ -467,8 +483,17 @@ export function StationBrowser({ initialStations = [], initialCountries = [], in
             </div>
           </div>
 
-          <div className="min-h-[280px] sm:min-h-[340px] lg:min-h-[580px]">
-            <GlobeMap countries={filters.countries} showFrame={false} className="min-h-[280px] sm:min-h-[340px] lg:min-h-0 h-full" />
+          <div className="relative min-w-0">
+            <div className="earthwave-orbit pointer-events-none absolute left-1/2 top-1/2 h-[min(78%,440px)] w-[min(78%,440px)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/10" aria-hidden="true">
+              <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-primary shadow-[0_0_12px_var(--color-primary)]" />
+              <span className="absolute -bottom-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-secondary shadow-[0_0_12px_var(--color-secondary)]" />
+            </div>
+            <div className="relative h-[320px] min-w-0 sm:h-[440px] lg:h-[580px]">
+              <GlobeMap countries={filters.countries} compact showFrame={false} className="h-full min-h-0 w-full" />
+            </div>
+            <p className="pointer-events-none relative mt-2 text-center text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+              Drag to explore · scroll to zoom
+            </p>
           </div>
         </div>
       </section>
@@ -476,7 +501,7 @@ export function StationBrowser({ initialStations = [], initialCountries = [], in
       <section aria-labelledby="stations-heading" className="space-y-4">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">Discover</p>
+            <p className="earthwave-kicker">Trending radio stations</p>
             <h2 id="stations-heading" className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               {heading}
             </h2>
@@ -547,38 +572,6 @@ export function StationBrowser({ initialStations = [], initialCountries = [], in
             <p className="mt-2 text-sm text-muted-foreground">Try a different search, country, or genre.</p>
           </div>
         ) : null}
-      </section>
-
-      {recents.length > 0 && (
-        <section id="recents" aria-labelledby="recents-heading" className="space-y-4 scroll-mt-24">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">Jump back in</p>
-            <h2 id="recents-heading" className="font-display text-2xl font-bold tracking-tight text-foreground">Recently played</h2>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {recents.slice(0, 6).map((station) => (
-              <StationCard key={`recent-${station.id}`} station={station} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section id="favorites" aria-labelledby="favorites-heading" className="space-y-4 scroll-mt-24">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">Your library</p>
-          <h2 id="favorites-heading" className="font-display text-2xl font-bold tracking-tight text-foreground">Favorites</h2>
-        </div>
-        {favorites.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {favorites.map((station) => (
-              <StationCard key={`fav-${station.id}`} station={station} />
-            ))}
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-dashed border-border/70 bg-surface/30 p-8 backdrop-blur-sm text-center text-sm text-muted-foreground">
-            Save stations you love and they’ll appear here.
-          </div>
-        )}
       </section>
     </div>
   );

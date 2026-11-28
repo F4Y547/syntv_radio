@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Radio } from "lucide-react";
+import { proxiedFavicon } from "@/lib/media/favicon";
 
 export function StationFavicon({
   src,
@@ -21,12 +22,13 @@ export function StationFavicon({
     setFailed(false);
   }, [src]);
 
-  if (!src || failed) {
+  const faviconSrc = proxiedFavicon(src);
+  if (!faviconSrc || failed) {
     return <Radio size={size} aria-hidden="true" />;
   }
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={alt} className={className} loading="lazy" decoding="async" onError={() => setFailed(true)} />
+    <img src={faviconSrc} alt={alt} className={className} loading="lazy" decoding="async" onError={() => setFailed(true)} />
   );
 }

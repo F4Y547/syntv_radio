@@ -58,7 +58,7 @@ export function ExploreClient({ initialCountries }: { initialCountries: Country[
       </header>
 
       <div className="overflow-hidden rounded-2xl border border-border bg-surface/20 shadow-[var(--shadow-sm)]" style={{ height: "min(70vh, 760px)", minHeight: "420px" }}>
-        <GlobeMap countries={top} />
+        <GlobeMap countries={countries} />
       </div>
 
       <section aria-labelledby="countries-heading" className="space-y-4">

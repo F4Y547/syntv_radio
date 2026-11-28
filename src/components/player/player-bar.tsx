@@ -21,6 +21,7 @@ import { CanvasVisualizer } from "./canvas-visualizer";
 import { useListenerCounts } from "@/components/listeners/listener-counts-provider";
 import { useFocusTrap } from "@/lib/use-focus-trap";
 import { displayTag } from "@/lib/normalize";
+import { proxiedFavicon } from "@/lib/media/favicon";
 import {
   getSleepMinutes,
   getVisualizerPreference,
@@ -122,10 +123,11 @@ export function PlayerBar() {
     };
   }, [expanded]);
 
-  const artwork = currentStation?.favicon && !imgFailed ? (
+  const faviconSrc = proxiedFavicon(currentStation?.favicon);
+  const artwork = faviconSrc && !imgFailed ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={currentStation.favicon}
+      src={faviconSrc}
       alt=""
       className="h-full w-full object-cover"
       loading="lazy"
@@ -148,7 +150,7 @@ export function PlayerBar() {
         className="fixed inset-x-0 z-50 border-t border-[var(--player-border)] bg-[var(--player-bg)] backdrop-blur-2xl supports-[backdrop-filter]:bg-[var(--player-bg)] bottom-[calc(var(--mobile-nav-height)+env(safe-area-inset-bottom,0px))] md:bottom-0 md:pb-[env(safe-area-inset-bottom,0px)]"
         style={{ boxShadow: "var(--player-shadow)" }}
       >
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" aria-hidden="true" />
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent shadow-[0_0_12px_color-mix(in_srgb,var(--color-primary)_40%,transparent)]" aria-hidden="true" />
 
         {/* Compact mini-player */}
         <div className="container-page grid min-h-[var(--player-height)] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-2 sm:gap-3 sm:py-2.5 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">

@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { getCountries, getTags, searchStations } from "@/lib/api/radio-browser";
+import { getCountries, getLanguages, getTags, searchStations } from "@/lib/api/radio-browser";
 import {
   getCachedSeoData,
   SEO_TTL_HOUR_MS,
@@ -144,6 +144,18 @@ export async function getCachedTags() {
     SEO_TTL_HOUR_MS,
     async () => withFallback(await getTags(), FALLBACK_TAGS),
   ));
+}
+
+export async function getCachedLanguages() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(PUBLIC_CACHE_TAGS.genres);
+  return await getCachedSeoData(
+    "languages",
+    [],
+    SEO_TTL_HOUR_MS,
+    async () => (await getLanguages()).slice(0, 80),
+  );
 }
 
 export async function getCachedTopStations(limit = 12) {
