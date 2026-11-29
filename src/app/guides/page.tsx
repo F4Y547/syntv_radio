@@ -44,10 +44,12 @@ export default function GuidesPage() {
             <p><Link href="/countries" className="text-primary hover:underline">Countries</Link></p>
             <p><Link href="/genres" className="text-primary hover:underline">Genres</Link></p>
             <p><Link href="/faq" className="text-primary hover:underline">FAQ</Link></p>
+            <p><Link href="/resources" className="text-primary hover:underline">Learning center</Link></p>
           </div>
         }
       >
         <InfoSection id="all-guides" title="All guides">
+          <p className="mb-5">For deeper explanations, visit the <Link href="/resources" className="font-semibold text-primary hover:underline">Internet Radio Learning Center</Link>, with practical articles on streaming architecture, audio formats, mobile data use, international broadcasting, accessibility, and responsible discovery.</p>
           <div className="grid gap-4 sm:grid-cols-2">
             {guides.map((guide) => (
               <article key={guide.slug} className="flex h-full flex-col rounded-2xl border border-border/70 bg-background/30 p-5 transition hover:border-primary/40">
