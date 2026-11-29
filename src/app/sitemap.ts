@@ -15,6 +15,7 @@ const staticPages: MetadataRoute.Sitemap = [
   { url: `${siteUrl}/about`, changeFrequency: "monthly", priority: 0.6 },
   { url: `${siteUrl}/faq`, changeFrequency: "monthly", priority: 0.6 },
   { url: `${siteUrl}/guides`, changeFrequency: "monthly", priority: 0.7 },
+  { url: `${siteUrl}/resources`, changeFrequency: "monthly", priority: 0.8 },
   { url: `${siteUrl}/contact`, changeFrequency: "monthly", priority: 0.6 },
   { url: `${siteUrl}/submit`, changeFrequency: "monthly", priority: 0.5 },
   { url: `${siteUrl}/privacy`, changeFrequency: "yearly", priority: 0.4 },
